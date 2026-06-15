@@ -1,0 +1,187 @@
+\chapter{Giỏ hàng và Thanh toán}
+
+\section{Mục tiêu}
+
+\begin{itemize}
+    \item Xây dựng giỏ hàng lưu trong Session
+    \item Thêm/sửa/xóa sản phẩm trong giỏ
+    \item Xử lý thanh toán và tạo đơn hàng
+    \item Sử dụng Transaction để đảm bảo tính toàn vẹn dữ liệu
+\end{itemize}
+
+\section{Lý thuyết}
+
+\subsection{Giỏ hàng trong Session}
+
+Lưu giỏ hàng dạng mảng trong Session:
+
+\begin{lstlisting}[language=PHP]
+$_SESSION['cart'][$product_id] = [
+    'name' => '...',
+    'price' => 100000,
+    'quantity' => 2
+];
+\end{lstlisting}
+
+\subsection{Database Transaction}
+
+Transaction đảm bảo nhiều query thực hiện thành công hoặc rollback tất cả:
+
+\begin{lstlisting}[language=PHP]
+try {
+    $pdo->beginTransaction();
+    // Query 1
+    // Query 2
+    $pdo->commit();
+} catch (Exception $e) {
+    $pdo->rollBack();
+}
+\end{lstlisting}
+
+\section{Thực hành}
+
+\subsection{Bước 1: Tạo bảng Orders}
+
+\begin{lstlisting}[language=SQL]
+CREATE TABLE orders (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    phone VARCHAR(20) NOT NULL,
+    address TEXT NOT NULL,
+    total_amount DECIMAL(10, 2) NOT NULL,
+    status ENUM('pending', 'confirmed', 'shipping', 'completed') DEFAULT 'pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES account(id)
+);
+
+CREATE TABLE order_details (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT NOT NULL,
+    product_id INT NOT NULL,
+    quantity INT NOT NULL,
+    price DECIMAL(10, 2) NOT NULL,
+    FOREIGN KEY (order_id) REFERENCES orders(id),
+    FOREIGN KEY (product_id) REFERENCES product(id)
+);
+\end{lstlisting}
+
+\subsection{Bước 2: Thêm vào giỏ}
+
+\begin{lstlisting}[language=PHP]
+public function addToCart($product_id) {
+    SessionHelper::requireLogin();
+
+    $product = $this->product->getById($product_id);
+
+    if (!isset($_SESSION['cart'])) {
+        $_SESSION['cart'] = [];
+    }
+
+    if (isset($_SESSION['cart'][$product_id])) {
+        $_SESSION['cart'][$product_id]['quantity']++;
+    } else {
+        $_SESSION['cart'][$product_id] = [
+            'name' => $product['name'],
+            'price' => $product['price'],
+            'image' => $product['image'],
+            'quantity' => 1
+        ];
+    }
+
+    header('Location: /product/cart');
+}
+\end{lstlisting}
+
+\subsection{Bước 3: Order Model với Transaction}
+
+\begin{lstlisting}[language=PHP]
+public function create($user_id, $name, $phone, $address, $total, $cart) {
+    try {
+        $this->conn->beginTransaction();
+
+        // Tao order
+        $query = "INSERT INTO orders (user_id, name, phone, address, total_amount)
+                  VALUES (:user_id, :name, :phone, :address, :total_amount)";
+        $stmt = $this->conn->prepare($query);
+        $stmt->execute([
+            'user_id' => $user_id,
+            'name' => $name,
+            'phone' => $phone,
+            'address' => $address,
+            'total_amount' => $total
+        ]);
+
+        $order_id = $this->conn->lastInsertId();
+
+        // Tao order details
+        $query = "INSERT INTO order_details (order_id, product_id, quantity, price)
+                  VALUES (:order_id, :product_id, :quantity, :price)";
+        $stmt = $this->conn->prepare($query);
+
+        foreach ($cart as $product_id => $item) {
+            $stmt->execute([
+                'order_id' => $order_id,
+                'product_id' => $product_id,
+                'quantity' => $item['quantity'],
+                'price' => $item['price']
+            ]);
+        }
+
+        $this->conn->commit();
+        return $order_id;
+
+    } catch (Exception $e) {
+        $this->conn->rollBack();
+        return false;
+    }
+}
+\end{lstlisting}
+
+\subsection{Bước 4: Xử lý Checkout}
+
+\begin{lstlisting}[language=PHP]
+public function processCheckout() {
+    if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+        $cart = $_SESSION['cart'];
+
+        // Tinh tong tien
+        $total = 0;
+        foreach ($cart as $item) {
+            $total += $item['price'] * $item['quantity'];
+        }
+
+        $order_id = $this->order->create(
+            $_SESSION['user_id'],
+            $_POST['name'],
+            $_POST['phone'],
+            $_POST['address'],
+            $total,
+            $cart
+        );
+
+        if ($order_id) {
+            unset($_SESSION['cart']); // Xoa gio hang
+            header('Location: /order/show/' . $order_id);
+        }
+    }
+}
+\end{lstlisting}
+
+\section{Kiểm tra}
+
+\begin{enumerate}
+    \item Thêm sản phẩm vào giỏ
+    \item Cập nhật số lượng, xóa sản phẩm
+    \item Thanh toán - Tạo order thành công
+    \item Kiểm tra bảng \texttt{orders} và \texttt{order\_details}
+\end{enumerate}
+
+\section{Bài tập}
+
+\begin{enumerate}
+    \item Thêm mã giảm giá (coupon)
+    \item Hiển thị lịch sử đơn hàng
+    \item Admin cập nhật trạng thái đơn
+    \item Gửi email xác nhận sau khi đặt hàng
+\end{enumerate}

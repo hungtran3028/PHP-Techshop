@@ -1,0 +1,99 @@
+\chapter{Quản lý Database và CRUD Category}
+
+\section{Mục tiêu}
+
+\begin{itemize}
+    \item Kết nối PHP với MySQL qua PDO
+    \item Xây dựng Model class cơ bản
+    \item Thực hiện CRUD (Create, Read, Update, Delete)
+    \item Bảo vệ ứng dụng khỏi SQL Injection
+\end{itemize}
+
+\section{Lý thuyết}
+
+\subsection{PDO (PHP Data Objects)}
+
+PDO là lớp trừu tượng để kết nối và thao tác với database trong PHP:
+
+\begin{itemize}
+    \item Hỗ trợ nhiều loại database (MySQL, PostgreSQL, SQLite...)
+    \item Bảo vệ khỏi SQL Injection bằng Prepared Statements
+    \item Xử lý lỗi thông qua Exception
+\end{itemize}
+
+\subsection{Prepared Statements}
+
+Prepared Statements giúp bảo vệ ứng dụng khỏi SQL Injection:
+
+\begin{lstlisting}[language=PHP]
+// SAI - de bi SQL Injection
+$sql = "SELECT * FROM users WHERE id = " . $_GET['id'];
+
+// DUNG - an toan
+$stmt = $pdo->prepare("SELECT * FROM users WHERE id = :id");
+$stmt->execute(['id' => $_GET['id']]);
+\end{lstlisting}
+
+\begin{warningbox}
+Không bao giờ nối chuỗi trực tiếp SQL với dữ liệu từ user. Luôn dùng Prepared Statements!
+\end{warningbox}
+
+\section{Thực hành}
+
+\subsection{Bước 1: Tạo Database class}
+
+Tạo file \texttt{app/config/database.php}:
+
+\begin{lstlisting}[language=PHP]
+<?php
+class Database {
+    private $host = "localhost";
+    private $db_name = "techshop";
+    private $username = "root";
+    private $password = "root123";
+    public $conn;
+
+    public function getConnection() {
+        $this->conn = null;
+        try {
+            $this->conn = new PDO(
+                "mysql:host=" . $this->host . ";dbname=" . $this->db_name,
+                $this->username,
+                $this->password
+            );
+            $this->conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+            $this->conn->exec("set names utf8");
+        } catch(PDOException $e) {
+            echo "Loi ket noi: " . $e->getMessage();
+        }
+        return $this->conn;
+    }
+}
+\end{lstlisting}
+
+\subsection{Bước 2: Tạo bảng Category}
+
+\begin{lstlisting}[language=SQL]
+CREATE TABLE category (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    description TEXT
+);
+\end{lstlisting}
+
+\section{Kiểm tra}
+
+\begin{enumerate}
+    \item \texttt{/category/index} $\rightarrow$ Danh sách danh mục
+    \item \texttt{/category/add} $\rightarrow$ Thêm danh mục mới
+    \item \texttt{/category/edit/1} $\rightarrow$ Sửa danh mục ID 1
+    \item \texttt{/category/delete/1} $\rightarrow$ Xóa danh mục ID 1
+\end{enumerate}
+
+\section{Bài tập}
+
+\begin{enumerate}
+    \item Thêm validation: tên không được để trống, tối thiểu 3 ký tự
+    \item Hiển thị thông báo thành công sau khi thêm/sửa/xóa (dùng Session)
+    \item Thêm phân trang nếu có nhiều hơn 10 danh mục
+\end{enumerate}

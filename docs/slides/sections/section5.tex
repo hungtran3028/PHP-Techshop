@@ -1,0 +1,59 @@
+\section{Bài 5: Giỏ hàng}
+
+\begin{frame}{Bài 5: Giỏ hàng và Thanh toán}
+\begin{block}{Mục tiêu}
+\begin{itemize}
+    \item Giỏ hàng trong Session
+    \item Thêm/Sửa/Xóa sản phẩm
+    \item Xử lý checkout
+    \item Database Transaction
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}[fragile]{Giỏ hàng Session}
+\begin{lstlisting}[language=PHP]
+$_SESSION['cart'][$product_id] = [
+    'name' => 'iPhone 15',
+    'price' => 25000000,
+    'quantity' => 2
+];
+
+// Tang so luong
+$_SESSION['cart'][$id]['quantity']++;
+
+// Xoa san pham
+unset($_SESSION['cart'][$id]);
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{Transaction}
+\begin{lstlisting}[language=PHP]
+try {
+    $pdo->beginTransaction();
+
+    // Tao order
+    $stmt = $pdo->prepare("INSERT INTO orders ...");
+    $stmt->execute([...]);
+    $order_id = $pdo->lastInsertId();
+
+    // Tao order_details
+    foreach ($cart as $id => $item) {
+        $stmt = $pdo->prepare("INSERT INTO order_details ...");
+        $stmt->execute([...]);
+    }
+
+    $pdo->commit();
+} catch (Exception $e) {
+    $pdo->rollBack();
+}
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}{Bài tập}
+\begin{enumerate}
+    \item Mã giảm giá
+    \item Lịch sử đơn hàng
+    \item Admin cập nhật trạng thái
+\end{enumerate}
+\end{frame}

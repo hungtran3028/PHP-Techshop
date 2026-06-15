@@ -1,0 +1,156 @@
+\chapter{Thiết lập MVC Pattern và Routing}
+
+\section{Mục tiêu}
+
+Sau khi hoàn thành bài lab này, sinh viên sẽ có thể:
+
+\begin{itemize}
+    \item Hiểu và giải thích kiến trúc MVC (Model-View-Controller)
+    \item Xây dựng Front Controller với routing động
+    \item Tạo controller và view cơ bản
+    \item Cấu hình URL rewriting với .htaccess
+\end{itemize}
+
+\section{Lý thuyết}
+
+\subsection{MVC là gì?}
+
+MVC (Model-View-Controller) là một mẫu kiến trúc phần mềm phổ biến trong phát triển ứng dụng web. MVC chia ứng dụng thành 3 thành phần chính:
+
+\begin{itemize}
+    \item \textbf{Model}: Xử lý dữ liệu và logic nghiệp vụ. Model tương tác với database và thực hiện các thao tác CRUD (Create, Read, Update, Delete).
+
+    \item \textbf{View}: Giao diện hiển thị cho người dùng. View nhận dữ liệu từ Controller và render thành HTML.
+
+    \item \textbf{Controller}: Điều phối giữa Model và View. Controller nhận request từ người dùng, gọi Model để xử lý dữ liệu, rồi truyền kết quả cho View.
+\end{itemize}
+
+\begin{notebox}
+Ưu điểm của MVC: Tách biệt logic và giao diện, dễ bảo trì, dễ mở rộng, nhiều người có thể làm việc song song.
+\end{notebox}
+
+\subsection{Front Controller Pattern}
+
+Front Controller là một điểm vào duy nhất cho tất cả các request trong ứng dụng. Trong project này, file \texttt{index.php} đóng vai trò là Front Controller:
+
+\begin{itemize}
+    \item Nhận mọi HTTP request
+    \item Phân tích URL để xác định Controller và Action cần gọi
+    \item Load Controller tương ứng và thực thi Action
+\end{itemize}
+
+\section{Thực hành}
+
+\subsection{Bước 1: Tạo cấu trúc thư mục}
+
+Tạo cấu trúc thư mục như sau:
+
+\begin{lstlisting}
+src/
+├── index.php              # Front controller
+├── app/
+│   ├── controllers/       # Cac controller
+│   ├── models/           # Cac model
+│   └── views/            # Cac view
+└── .htaccess             # URL rewriting
+\end{lstlisting}
+
+\subsection{Bước 2: Tạo file .htaccess}
+
+File \texttt{.htaccess} dùng để cấu hình URL rewriting, chuyển tất cả request về \texttt{index.php}:
+
+\begin{lstlisting}[language=bash]
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php?url=$1 [QSA,L]
+\end{lstlisting}
+
+\textbf{Giải thích:}
+\begin{itemize}
+    \item \texttt{RewriteEngine On}: Bật URL rewriting
+    \item \texttt{RewriteCond}: Kiểm tra nếu file hoặc folder không tồn tại
+    \item \texttt{RewriteRule}: Redirect mọi request về \texttt{index.php?url=...}
+\end{itemize}
+
+\subsection{Bước 3: Tạo Front Controller}
+
+Tạo file \texttt{index.php}:
+
+\begin{lstlisting}[language=PHP]
+<?php
+// Lay URL tu query string
+$url = isset($_GET['url']) ? $_GET['url'] : 'default';
+$url = rtrim($url, '/');
+$url = filter_var($url, FILTER_SANITIZE_URL);
+$url = explode('/', $url);
+
+// Parse URL: controller/action/params
+$controllerName = !empty($url[0]) ? ucfirst($url[0]) . 'Controller' : 'DefaultController';
+$action = isset($url[1]) ? $url[1] : 'index';
+$params = array_slice($url, 2);
+
+// Load controller
+$controllerFile = 'app/controllers/' . $controllerName . '.php';
+if (file_exists($controllerFile)) {
+    require_once $controllerFile;
+    $controller = new $controllerName();
+    call_user_func_array([$controller, $action], $params);
+} else {
+    echo "Controller khong ton tai";
+}
+\end{lstlisting}
+
+\textbf{Giải thích:}
+\begin{itemize}
+    \item URL \texttt{/product/show/5} sẽ được parse thành: Controller = \texttt{ProductController}, Action = \texttt{show}, Params = \texttt{[5]}
+    \item Sử dụng \texttt{call\_user\_func\_array()} để gọi method động với tham số
+\end{itemize}
+
+\subsection{Bước 4: Tạo DefaultController}
+
+Tạo file \texttt{app/controllers/DefaultController.php}:
+
+\begin{lstlisting}[language=PHP]
+<?php
+class DefaultController {
+    public function index() {
+        require_once 'app/views/home.php';
+    }
+}
+\end{lstlisting}
+
+\subsection{Bước 5: Tạo View}
+
+Tạo file \texttt{app/views/home.php}:
+
+\begin{lstlisting}[language=HTML]
+<!DOCTYPE html>
+<html>
+<head>
+    <title>TechShop - Trang chu</title>
+</head>
+<body>
+    <h1>Chao mung den TechShop</h1>
+</body>
+</html>
+\end{lstlisting}
+
+\section{Kiểm tra}
+
+\begin{enumerate}
+    \item Truy cập \texttt{http://localhost:8080/} $\rightarrow$ Hiển thị trang chủ
+    \item Truy cập \texttt{http://localhost:8080/default/index} $\rightarrow$ Kết quả giống nhau
+\end{enumerate}
+
+\section{Bài tập}
+
+\begin{enumerate}
+    \item Tạo \texttt{AboutController} với action \texttt{index()} hiển thị trang giới thiệu
+    \item Tạo routing \texttt{/about} để hiển thị view about
+    \item Thêm tham số động: \texttt{/about/show/\{id\}} để hiển thị thông tin theo ID
+\end{enumerate}
+
+\begin{tipbox}
+Thử thêm error handling khi controller hoặc action không tồn tại. Hiển thị trang 404 thay vì thông báo lỗi đơn giản.
+\end{tipbox}

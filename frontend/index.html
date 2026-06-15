@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="TechShop - Cửa hàng công nghệ với sản phẩm chính hãng, giá tốt nhất Việt Nam">
+    <title>TechShop - Công nghệ chính hãng</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/geist@5.1.0/index.css">
+    <link rel="stylesheet" href="css/custom.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Geist', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#1a1a2e',
+                        secondary: '#059669',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-zinc-50 font-sans antialiased">
+    <div id="app">
+        <div id="header"></div>
+        <main id="main-content" class="min-h-screen"></main>
+        <div id="footer"></div>
+    </div>
+
+    <!-- Core Scripts -->
+    <script src="js/utils/formatter.js"></script>
+    <script src="js/utils/validator.js"></script>
+    <script src="js/utils/router.js"></script>
+    
+    <!-- API Client -->
+    <script src="js/api/client.js"></script>
+    
+    <!-- State Management -->
+    <script src="js/state/auth.js"></script>
+    <script src="js/state/cart.js"></script>
+    
+    <!-- Components -->
+    <script src="js/components/modal.js"></script>
+    <script src="js/components/header.js"></script>
+    <script src="js/components/footer.js"></script>
+    <script src="js/components/product-card.js"></script>
+    
+    <!-- Pages -->
+    <script src="js/pages/home.js"></script>
+    <script src="js/pages/products.js"></script>
+    <script src="js/pages/product-detail.js"></script>
+    <script src="js/pages/cart.js"></script>
+    <script src="js/pages/login.js"></script>
+    <script src="js/pages/register.js"></script>
+    <script src="js/pages/checkout.js"></script>
+    <script src="js/pages/profile.js"></script>
+    <script src="js/pages/admin/dashboard.js"></script>
+    <script src="js/pages/admin/products.js"></script>
+    <script src="js/pages/admin/categories.js"></script>
+    <script src="js/pages/admin/orders.js"></script>
+    
+    <!-- Main App -->
+    <script src="js/app.js"></script>
+</body>
+</html>

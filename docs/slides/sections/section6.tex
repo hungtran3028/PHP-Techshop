@@ -1,0 +1,80 @@
+\section{Bài 6: RESTful API}
+
+\begin{frame}{Bài 6: RESTful API với JWT}
+\begin{block}{Mục tiêu}
+\begin{itemize}
+    \item Hiểu RESTful API
+    \item HTTP Methods (GET/POST/PUT/DELETE)
+    \item JWT Authentication
+    \item JSON Response
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}{REST API}
+\begin{center}
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Method} & \textbf{URL} & \textbf{Action} \\
+\hline
+GET & /api/product & Lấy danh sách \\
+GET & /api/product/5 & Lấy chi tiết \\
+POST & /api/product & Tạo mới \\
+PUT & /api/product/5 & Cập nhật \\
+DELETE & /api/product/5 & Xóa \\
+\hline
+\end{tabular}
+\end{center}
+\end{frame}
+
+\begin{frame}[fragile]{JWT Token}
+\begin{lstlisting}[language=PHP]
+// Tao token
+$token = JWTHandler::encode([
+    'id' => $user['id'],
+    'role' => $user['role']
+]);
+
+// Verify token
+$headers = getallheaders();
+$token = str_replace('Bearer ', '', $headers['Authorization']);
+$user = JWTHandler::decode($token);
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{JSON Response}
+\begin{lstlisting}[language=PHP]
+header('Content-Type: application/json');
+
+echo json_encode([
+    'success' => true,
+    'message' => 'Thanh cong',
+    'data' => $products
+]);
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{Test với cURL}
+\begin{lstlisting}[language=bash]
+# Login
+curl -X POST http://localhost:8080/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"admin","password":"123456"}'
+
+# Get products
+curl -X GET http://localhost:8080/api/product
+
+# Create (with token)
+curl -X POST http://localhost:8080/api/product \
+  -H "Authorization: Bearer TOKEN" \
+  -d '{"name":"iPhone","price":25000000}'
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}{Bài tập}
+\begin{enumerate}
+    \item API cho Category
+    \item Phân trang
+    \item Rate limiting
+\end{enumerate}
+\end{frame}

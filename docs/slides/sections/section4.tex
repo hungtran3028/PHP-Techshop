@@ -1,0 +1,70 @@
+\section{Bài 4: Authentication}
+
+\begin{frame}{Bài 4: Xác thực người dùng}
+\begin{block}{Mục tiêu}
+\begin{itemize}
+    \item Đăng ký/Đăng nhập
+    \item Session management
+    \item Password hashing
+    \item Phân quyền Admin/User
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}[fragile]{Password Hashing}
+\begin{alertblock}{KHÔNG BAO GIỜ}
+Lưu password dạng plain text!
+\end{alertblock}
+
+\begin{lstlisting}[language=PHP]
+// Hash khi dang ky
+$hashed = password_hash($password, PASSWORD_DEFAULT);
+
+// Verify khi dang nhap
+if (password_verify($input, $hashed)) {
+    // Dung
+}
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{Session}
+\begin{lstlisting}[language=PHP]
+// Bat dau session
+session_start();
+
+// Luu thong tin
+$_SESSION['user_id'] = $user['id'];
+$_SESSION['role'] = $user['role'];
+
+// Xoa session
+session_destroy();
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{Bảo vệ trang}
+\begin{lstlisting}[language=PHP]
+class SessionHelper {
+    public static function requireLogin() {
+        if (!isset($_SESSION['user_id'])) {
+            header('Location: /login');
+            exit;
+        }
+    }
+
+    public static function requireAdmin() {
+        self::requireLogin();
+        if ($_SESSION['role'] !== 'admin') {
+            die('Khong co quyen');
+        }
+    }
+}
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}{Bài tập}
+\begin{enumerate}
+    \item Remember Me (cookie)
+    \item Giới hạn login sai
+    \item Đổi mật khẩu
+\end{enumerate}
+\end{frame}

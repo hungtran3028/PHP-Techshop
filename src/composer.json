@@ -1,0 +1,19 @@
+{
+    "name": "techshop/app",
+    "description": "TechShop - E-commerce MVC Application (COS340 HUTECH)",
+    "type": "project",
+    "require": {
+        "php": ">=8.0",
+        "firebase/php-jwt": "^6.10"
+    },
+    "autoload": {
+        "classmap": ["app/"]
+    },
+    "config": {
+        "policy": {
+            "advisories": {
+                "ignore-id": ["PKSA-y2cr-5h3j-g3ys"]
+            }
+        }
+    }
+}

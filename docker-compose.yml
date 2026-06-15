@@ -1,0 +1,65 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: techshop-web
+    ports:
+      - "8080:80"
+    volumes:
+      - ./src:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - DB_HOST=db
+      - DB_NAME=techshop
+      - DB_USER=root
+      - DB_PASS=root123
+      - JWT_SECRET=change_this_secret_for_production
+    command: sh -c "composer install --no-dev --optimize-autoloader && mkdir -p uploads && chmod 777 uploads && apache2-foreground"
+    networks:
+      - techshop-net
+
+  db:
+    image: mysql:8.0
+    container_name: techshop-db
+    restart: always
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: techshop
+    volumes:
+      - techshop-db-data:/var/lib/mysql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot123"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - techshop-net
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: techshop-phpmyadmin
+    restart: always
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      MYSQL_ROOT_PASSWORD: root123
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - techshop-net
+
+volumes:
+  techshop-db-data:
+
+networks:
+  techshop-net:
+    driver: bridge

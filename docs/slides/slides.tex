@@ -1,0 +1,68 @@
+% Beamer Template for TechShop Lab Slides
+
+\documentclass[utf8,aspectratio=169]{beamer}
+
+% Theme
+\usetheme{Madrid}
+\usecolortheme{default}
+
+% Vietnamese
+\usepackage[utf8]{inputenc}
+\usepackage[vietnamese]{babel}
+
+% Code listings
+\usepackage{listings}
+\usepackage{xcolor}
+
+\definecolor{codebackground}{RGB}{245,245,245}
+\definecolor{codecomment}{RGB}{0,128,0}
+\definecolor{codestring}{RGB}{163,21,21}
+\definecolor{codekeyword}{RGB}{0,0,255}
+
+\lstset{
+    backgroundcolor=\color{codebackground},
+    commentstyle=\color{codecomment},
+    keywordstyle=\color{codekeyword},
+    stringstyle=\color{codestring},
+    basicstyle=\ttfamily\tiny,
+    breaklines=true,
+    frame=single,
+    numbers=left,
+    numberstyle=\tiny,
+    showstringspaces=false
+}
+
+% Title
+\title{TechShop E-Commerce}
+\subtitle{6 Bài Lab - Lập trình Web với PHP}
+\author{HUTECH}
+\date{\today}
+\institute{COS340}
+
+\begin{document}
+
+% Title slide
+\frame{\titlepage}
+
+% Table of contents
+\begin{frame}{Nội dung}
+\tableofcontents
+\end{frame}
+
+% Include sections
+\input{sections/section1.tex}
+\input{sections/section2.tex}
+\input{sections/section3.tex}
+\input{sections/section4.tex}
+\input{sections/section5.tex}
+\input{sections/section6.tex}
+
+% End slide
+\begin{frame}
+\centering
+\Huge Cảm ơn!\\
+\vspace{1cm}
+\large Q\&A
+\end{frame}
+
+\end{document}

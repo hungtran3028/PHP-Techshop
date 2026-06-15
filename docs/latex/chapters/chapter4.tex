@@ -1,0 +1,169 @@
+\chapter{Xác thực người dùng (Authentication)}
+
+\section{Mục tiêu}
+
+\begin{itemize}
+    \item Xây dựng hệ thống đăng ký/đăng nhập
+    \item Sử dụng Session để lưu trạng thái
+    \item Bảo mật mật khẩu với hashing
+    \item Phân quyền Admin/User
+\end{itemize}
+
+\section{Lý thuyết}
+
+\subsection{Session trong PHP}
+
+Session lưu dữ liệu người dùng trên server:
+
+\begin{itemize}
+    \item Session ID được lưu trong cookie trên client
+    \item Dữ liệu thực tế lưu trên server
+    \item Khởi động: \texttt{session\_start()}
+    \item Lưu: \texttt{\$\_SESSION['key'] = value}
+    \item Xóa: \texttt{session\_destroy()}
+\end{itemize}
+
+\subsection{Password Hashing}
+
+\begin{lstlisting}[language=PHP]
+// Hash mat khau
+$hashed = password_hash($password, PASSWORD_DEFAULT);
+
+// Verify mat khau
+if (password_verify($input, $hashed)) {
+    // Dung
+}
+\end{lstlisting}
+
+\begin{warningbox}
+Tuyệt đối KHÔNG lưu mật khẩu dạng plain text! Luôn dùng \texttt{password\_hash()}.
+\end{warningbox}
+
+\section{Thực hành}
+
+\subsection{Bước 1: Tạo bảng Account}
+
+\begin{lstlisting}[language=SQL]
+CREATE TABLE account (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    fullname VARCHAR(100) NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    role ENUM('admin', 'user') DEFAULT 'user'
+);
+\end{lstlisting}
+
+\subsection{Bước 2: Account Model}
+
+\begin{lstlisting}[language=PHP]
+class Account {
+    public function register($username, $fullname, $password) {
+        $hashed = password_hash($password, PASSWORD_DEFAULT);
+
+        $query = "INSERT INTO account (username, fullname, password)
+                  VALUES (:username, :fullname, :password)";
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(':username', $username);
+        $stmt->bindParam(':fullname', $fullname);
+        $stmt->bindParam(':password', $hashed);
+
+        return $stmt->execute();
+    }
+
+    public function login($username, $password) {
+        $query = "SELECT * FROM account WHERE username = :username";
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(':username', $username);
+        $stmt->execute();
+
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($user && password_verify($password, $user['password'])) {
+            return $user;
+        }
+        return false;
+    }
+}
+\end{lstlisting}
+
+\subsection{Bước 3: AccountController}
+
+\begin{lstlisting}[language=PHP]
+class AccountController {
+    public function __construct() {
+        session_start();
+        // ...
+    }
+
+    public function checkLogin() {
+        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+            $username = $_POST['username'];
+            $password = $_POST['password'];
+
+            $user = $this->account->login($username, $password);
+
+            if ($user) {
+                $_SESSION['user_id'] = $user['id'];
+                $_SESSION['username'] = $user['username'];
+                $_SESSION['role'] = $user['role'];
+
+                header('Location: /');
+            } else {
+                die('Sai username hoac password');
+            }
+        }
+    }
+
+    public function logout() {
+        session_destroy();
+        header('Location: /account/login');
+    }
+}
+\end{lstlisting}
+
+\subsection{Bước 4: Bảo vệ trang với SessionHelper}
+
+\begin{lstlisting}[language=PHP]
+class SessionHelper {
+    public static function requireLogin() {
+        if (!isset($_SESSION['user_id'])) {
+            header('Location: /account/login');
+            exit;
+        }
+    }
+
+    public static function requireAdmin() {
+        self::requireLogin();
+        if ($_SESSION['role'] !== 'admin') {
+            die('Ban khong co quyen truy cap');
+        }
+    }
+}
+\end{lstlisting}
+
+Sử dụng trong Controller:
+
+\begin{lstlisting}[language=PHP]
+public function add() {
+    SessionHelper::requireAdmin(); // Chi admin duoc them
+    // ...
+}
+\end{lstlisting}
+
+\section{Kiểm tra}
+
+\begin{enumerate}
+    \item Đăng ký tài khoản mới
+    \item Đăng nhập - Session được tạo
+    \item Kiểm tra quyền admin (sửa role trong database)
+    \item Logout - Session bị xóa
+\end{enumerate}
+
+\section{Bài tập}
+
+\begin{enumerate}
+    \item Thêm "Remember Me" với cookie
+    \item Giới hạn số lần đăng nhập sai
+    \item Thêm chức năng đổi mật khẩu
+    \item Validation: username chỉ chứa chữ và số, password tối thiểu 8 ký tự
+\end{enumerate}

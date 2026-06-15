@@ -1,0 +1,75 @@
+\section{Bài 1: MVC Pattern và Routing}
+
+\begin{frame}{Bài 1: MVC Pattern và Routing}
+\begin{block}{Mục tiêu}
+\begin{itemize}
+    \item Hiểu kiến trúc MVC
+    \item Xây dựng Front Controller
+    \item Routing động
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}{MVC là gì?}
+\begin{columns}
+\column{0.5\textwidth}
+\textbf{Model}
+\begin{itemize}
+    \item Xử lý dữ liệu
+    \item Logic nghiệp vụ
+    \item Tương tác database
+\end{itemize}
+
+\column{0.5\textwidth}
+\textbf{View}
+\begin{itemize}
+    \item Giao diện
+    \item Hiển thị dữ liệu
+    \item HTML/CSS
+\end{itemize}
+\end{columns}
+
+\vspace{0.5cm}
+\textbf{Controller}
+\begin{itemize}
+    \item Điều phối Model-View
+    \item Xử lý request
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Front Controller}
+\begin{lstlisting}[language=PHP]
+<?php
+$url = $_GET['url'] ?? 'default';
+$url = explode('/', $url);
+
+$controller = ucfirst($url[0]) . 'Controller';
+$action = $url[1] ?? 'index';
+$params = array_slice($url, 2);
+
+require_once "controllers/$controller.php";
+$obj = new $controller();
+call_user_func_array([$obj, $action], $params);
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}{URL Routing}
+\begin{center}
+\Large
+\texttt{/product/show/5}
+
+\vspace{1cm}
+$\Downarrow$
+
+\vspace{1cm}
+\texttt{ProductController::show(5)}
+\end{center}
+\end{frame}
+
+\begin{frame}{Bài tập}
+\begin{enumerate}
+    \item Tạo AboutController
+    \item Tạo routing /about
+    \item Thêm tham số động
+\end{enumerate}
+\end{frame}

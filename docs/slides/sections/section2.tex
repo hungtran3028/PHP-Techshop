@@ -1,0 +1,72 @@
+\section{Bài 2: Database và CRUD}
+
+\begin{frame}{Bài 2: Database và CRUD}
+\begin{block}{Mục tiêu}
+\begin{itemize}
+    \item Kết nối MySQL với PDO
+    \item Xây dựng Model
+    \item CRUD operations
+    \item Bảo vệ SQL Injection
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}[fragile]{PDO Connection}
+\begin{lstlisting}[language=PHP]
+class Database {
+    public function getConnection() {
+        $conn = new PDO(
+            "mysql:host=localhost;dbname=techshop",
+            "root",
+            "root123"
+        );
+        $conn->setAttribute(PDO::ATTR_ERRMODE,
+                           PDO::ERRMODE_EXCEPTION);
+        return $conn;
+    }
+}
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{Prepared Statements}
+\begin{alertblock}{SAI - Dễ bị SQL Injection}
+\begin{lstlisting}[language=PHP]
+$sql = "SELECT * FROM users WHERE id = " . $_GET['id'];
+\end{lstlisting}
+\end{alertblock}
+
+\begin{exampleblock}{ĐÚNG - An toàn}
+\begin{lstlisting}[language=PHP]
+$stmt = $pdo->prepare("SELECT * FROM users WHERE id = :id");
+$stmt->execute(['id' => $_GET['id']]);
+\end{lstlisting}
+\end{exampleblock}
+\end{frame}
+
+\begin{frame}[fragile]{Model CRUD}
+\begin{lstlisting}[language=PHP]
+class Category {
+    public function getAll() {
+        $stmt = $this->conn->prepare("SELECT * FROM category");
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function create($name, $desc) {
+        $stmt = $this->conn->prepare(
+            "INSERT INTO category (name, description)
+             VALUES (:name, :desc)"
+        );
+        return $stmt->execute(['name'=>$name, 'desc'=>$desc]);
+    }
+}
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}{Bài tập}
+\begin{enumerate}
+    \item Thêm validation
+    \item Thêm phân trang
+    \item Thêm tìm kiếm
+\end{enumerate}
+\end{frame}

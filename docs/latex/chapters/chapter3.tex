@@ -1,0 +1,142 @@
+\chapter{Quản lý Product với Upload File}
+
+\section{Mục tiêu}
+
+\begin{itemize}
+    \item Xử lý upload file ảnh trong PHP
+    \item Validate file upload (kích thước, định dạng)
+    \item Quản lý sản phẩm với quan hệ Foreign Key
+    \item Hiển thị ảnh trong view
+\end{itemize}
+
+\section{Lý thuyết}
+
+\subsection{Upload File trong PHP}
+
+PHP cung cấp superglobal \texttt{\$\_FILES} để xử lý upload:
+
+\begin{itemize}
+    \item \texttt{\$\_FILES['file']['name']} - Tên file gốc
+    \item \texttt{\$\_FILES['file']['tmp\_name']} - Đường dẫn tạm
+    \item \texttt{\$\_FILES['file']['size']} - Kích thước (bytes)
+    \item \texttt{\$\_FILES['file']['error']} - Mã lỗi (0 = không lỗi)
+\end{itemize}
+
+\subsection{Foreign Key}
+
+Foreign Key tạo mối quan hệ giữa các bảng, đảm bảo tính toàn vẹn dữ liệu:
+
+\begin{lstlisting}[language=SQL]
+CREATE TABLE product (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    price DECIMAL(10, 2) NOT NULL,
+    category_id INT,
+    FOREIGN KEY (category_id) REFERENCES category(id)
+);
+\end{lstlisting}
+
+\section{Thực hành}
+
+\subsection{Bước 1: Tạo bảng Product}
+
+\begin{lstlisting}[language=SQL]
+CREATE TABLE product (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    description TEXT,
+    price DECIMAL(10, 2) NOT NULL,
+    image VARCHAR(255),
+    category_id INT,
+    FOREIGN KEY (category_id) REFERENCES category(id)
+);
+\end{lstlisting}
+
+\subsection{Bước 2: Xử lý Upload trong ProductController}
+
+\begin{lstlisting}[language=PHP]
+public function save() {
+    if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+        $name = $_POST['name'];
+        $description = $_POST['description'];
+        $price = $_POST['price'];
+        $category_id = $_POST['category_id'];
+
+        // Xu ly upload anh
+        $image = '';
+        if (isset($_FILES['image']) && $_FILES['image']['error'] == 0) {
+            $allowed = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+            $filename = $_FILES['image']['name'];
+            $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+
+            // Validate extension
+            if (!in_array($ext, $allowed)) {
+                die('Dinh dang file khong hop le');
+            }
+
+            // Validate size (max 10MB)
+            if ($_FILES['image']['size'] > 10 * 1024 * 1024) {
+                die('File qua lon (max 10MB)');
+            }
+
+            // Tao ten file unique
+            $image = time() . '_' . $filename;
+            $target = 'uploads/' . $image;
+
+            // Di chuyen file
+            if (!move_uploaded_file($_FILES['image']['tmp_name'], $target)) {
+                die('Loi khi upload file');
+            }
+        }
+
+        $this->product->create($name, $description, $price, $image, $category_id);
+        header('Location: /product/index');
+    }
+}
+\end{lstlisting}
+
+\textbf{Giải thích:}
+\begin{itemize}
+    \item \texttt{pathinfo()} - Lấy extension từ tên file
+    \item \texttt{time() . '\_'} - Tạo tên file unique để tránh trùng
+    \item \texttt{move\_uploaded\_file()} - Di chuyển từ temp sang uploads/
+\end{itemize}
+
+\subsection{Bước 3: Form upload}
+
+\begin{lstlisting}[language=HTML]
+<form method="POST" action="/product/save" enctype="multipart/form-data">
+    <label>Ten san pham:</label>
+    <input type="text" name="name" required><br>
+
+    <label>Gia:</label>
+    <input type="number" name="price" step="0.01" required><br>
+
+    <label>Anh:</label>
+    <input type="file" name="image" accept="image/*"><br>
+
+    <button type="submit">Luu</button>
+</form>
+\end{lstlisting}
+
+\begin{warningbox}
+Bắt buộc phải có \texttt{enctype="multipart/form-data"} trong form tag khi upload file!
+\end{warningbox}
+
+\section{Kiểm tra}
+
+\begin{enumerate}
+    \item Tạo thư mục \texttt{uploads/} với quyền ghi (chmod 777)
+    \item Thêm sản phẩm có ảnh
+    \item Kiểm tra file trong thư mục \texttt{uploads/}
+    \item Xem danh sách - ảnh hiển thị đúng
+\end{enumerate}
+
+\section{Bài tập}
+
+\begin{enumerate}
+    \item Thêm chức năng xóa ảnh cũ khi cập nhật sản phẩm
+    \item Resize ảnh về kích thước chuẩn (dùng GD library)
+    \item Validate: giá phải lớn hơn 0
+    \item Hiển thị thumbnail trong danh sách, ảnh full khi xem chi tiết
+\end{enumerate}

@@ -1,0 +1,72 @@
+\chapter{RESTful API với JWT}
+
+\section{Mục tiêu}
+
+\begin{itemize}
+    \item Hiểu kiến trúc RESTful API
+    \item Xử lý các HTTP methods (GET, POST, PUT, DELETE)
+    \item Xác thực API với JWT (JSON Web Token)
+    \item Trả về dữ liệu JSON
+\end{itemize}
+
+\section{Lý thuyết}
+
+\subsection{RESTful API}
+
+REST (Representational State Transfer) sử dụng HTTP methods:
+
+\begin{itemize}
+    \item \textbf{GET} - Lấy dữ liệu
+    \item \textbf{POST} - Tạo mới
+    \item \textbf{PUT} - Cập nhật
+    \item \textbf{DELETE} - Xóa
+\end{itemize}
+
+\subsection{JWT (JSON Web Token)}
+
+JWT là chuỗi token dạng: \texttt{header.payload.signature}
+
+\begin{itemize}
+    \item Không cần lưu session trên server
+    \item Client gửi token qua header: \texttt{Authorization: Bearer <token>}
+    \item Token có thời gian hết hạn (expiration)
+\end{itemize}
+
+\section{Thực hành}
+
+\subsection{Cài đặt JWT Library}
+
+\begin{lstlisting}[language=bash]
+composer require firebase/php-jwt
+\end{lstlisting}
+
+\subsection{Test với cURL}
+
+\textbf{Login:}
+\begin{lstlisting}[language=bash]
+curl -X POST http://localhost:8080/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"admin","password":"123456"}'
+\end{lstlisting}
+
+\textbf{Tạo sản phẩm:}
+\begin{lstlisting}[language=bash]
+curl -X POST http://localhost:8080/api/product \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -d '{"name":"iPhone 15","price":25000000}'
+\end{lstlisting}
+
+\section{Kiểm tra}
+
+\begin{enumerate}
+    \item Login qua API - Nhận token
+    \item POST với token admin - Thành công
+\end{enumerate}
+
+\section{Bài tập}
+
+\begin{enumerate}
+    \item Thêm API cho Category
+    \item Thêm phân trang
+    \item Rate limiting
+\end{enumerate}

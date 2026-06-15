@@ -1,0 +1,55 @@
+\section{Bài 3: Upload File}
+
+\begin{frame}{Bài 3: Product với Upload File}
+\begin{block}{Mục tiêu}
+\begin{itemize}
+    \item Xử lý upload file ảnh
+    \item Validate file (size, type)
+    \item Foreign Key relationships
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}[fragile]{Form Upload}
+\begin{alertblock}{Quan trọng}
+Phải có \texttt{enctype="multipart/form-data"}
+\end{alertblock}
+
+\begin{lstlisting}[language=HTML]
+<form method="POST" action="/product/save"
+      enctype="multipart/form-data">
+    <input type="text" name="name" required>
+    <input type="file" name="image" accept="image/*">
+    <button type="submit">Luu</button>
+</form>
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{Xử lý Upload}
+\begin{lstlisting}[language=PHP]
+if ($_FILES['image']['error'] == 0) {
+    $ext = pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION);
+    $allowed = ['jpg', 'png', 'gif'];
+
+    if (!in_array($ext, $allowed)) {
+        die('Dinh dang khong hop le');
+    }
+
+    if ($_FILES['image']['size'] > 10*1024*1024) {
+        die('File qua lon');
+    }
+
+    $filename = time() . '.' . $ext;
+    move_uploaded_file($_FILES['image']['tmp_name'],
+                      "uploads/$filename");
+}
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}{Bài tập}
+\begin{enumerate}
+    \item Xóa ảnh cũ khi update
+    \item Resize ảnh (GD library)
+    \item Validate giá > 0
+\end{enumerate}
+\end{frame}

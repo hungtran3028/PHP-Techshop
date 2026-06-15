@@ -1,0 +1,67 @@
+\input{preamble.tex}
+
+\title{
+    \Huge\textbf{HƯỚNG DẪN 6 BÀI LAB}\\
+    \Large TECHSHOP E-COMMERCE\\
+    \vspace{0.5cm}
+    \large Khóa học: COS340 - Lập trình Web với PHP
+}
+
+\author{HUTECH}
+\date{\today}
+
+\begin{document}
+
+% Title page
+\maketitle
+
+% Table of contents
+\tableofcontents
+\newpage
+
+% Chapters
+\input{chapters/chapter1.tex}
+\input{chapters/chapter2.tex}
+\input{chapters/chapter3.tex}
+\input{chapters/chapter4.tex}
+\input{chapters/chapter5.tex}
+\input{chapters/chapter6.tex}
+
+% Appendix
+\appendix
+\chapter{Phụ lục}
+
+\section{Cấu trúc thư mục hoàn chỉnh}
+
+\begin{lstlisting}
+techshop/
+├── database/
+│   └── init.sql
+├── src/
+│   ├── index.php
+│   ├── .htaccess
+│   ├── uploads/
+│   ├── app/
+│   │   ├── config/
+│   │   │   └── database.php
+│   │   ├── controllers/
+│   │   ├── models/
+│   │   ├── views/
+│   │   ├── helpers/
+│   │   └── utils/
+│   ├── vendor/
+│   └── composer.json
+├── docker-compose.yml
+└── Dockerfile
+\end{lstlisting}
+
+\section{Tài liệu tham khảo}
+
+\begin{itemize}
+    \item PHP Manual: \url{https://www.php.net/manual/en/}
+    \item PDO: \url{https://www.php.net/manual/en/book.pdo.php}
+    \item JWT: \url{https://jwt.io/}
+    \item RESTful API: \url{https://restfulapi.net/}
+\end{itemize}
+
+\end{document}
