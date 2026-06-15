@@ -5,8 +5,8 @@
 [![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-> 🎓 **Môn học**: [COS340] Phát triển phần mềm mã nguồn mở - HUTECH  
-> 🏗️ **Kiến trúc**: PHP MVC + RESTful API + JWT Authentication  
+> 🎓 **Môn học**: [COS340] Phát triển phần mềm mã nguồn mở - HUTECH
+> 🏗️ **Kiến trúc**: PHP MVC + RESTful API + JWT Authentication
 > 🎯 **Mục đích**: Xây dựng ứng dụng thương mại điện tử hoàn chỉnh với quản lý sản phẩm, giỏ hàng, đơn hàng
 
 ---
@@ -30,6 +30,7 @@
 ## ✨ Tính năng
 
 ### 👤 Người dùng
+
 - ✅ Xem danh sách sản phẩm theo danh mục
 - ✅ Tìm kiếm và lọc sản phẩm
 - ✅ Xem chi tiết sản phẩm
@@ -39,6 +40,7 @@
 - ✅ Xem lịch sử đơn hàng
 
 ### 👨‍💼 Admin
+
 - ✅ Quản lý sản phẩm (CRUD + Upload hình ảnh)
 - ✅ Quản lý danh mục (CRUD)
 - ✅ Quản lý đơn hàng (Xem, cập nhật trạng thái)
@@ -46,6 +48,7 @@
 - ✅ RESTful API với JWT authentication
 
 ### 🔐 Bảo mật
+
 - ✅ Password hashing với bcrypt
 - ✅ JWT token cho API authentication
 - ✅ Session-based authentication cho web
@@ -56,8 +59,8 @@
 
 ## 🎬 Demo
 
-**Web Application**: `http://localhost:8080`  
-**API Endpoint**: `http://localhost:8080/api`  
+**Web Application**: `http://localhost:8080`
+**API Endpoint**: `http://localhost:8080/api`
 **phpMyAdmin**: `http://localhost:8081`
 
 ---
@@ -65,6 +68,7 @@
 ## 🛠️ Công nghệ
 
 ### Backend
+
 - **PHP 8.2** - Server-side scripting
 - **MySQL 8.0** - Database
 - **Apache 2.4** - Web server
@@ -72,11 +76,13 @@
 - **firebase/php-jwt** - JWT authentication
 
 ### Frontend
+
 - **Vanilla JavaScript (ES6+)** - SPA với hash routing
 - **Bootstrap 5** - UI framework
 - **Font Awesome** - Icons
 
 ### DevOps
+
 - **Docker & Docker Compose** - Containerization
 - **Git** - Version control
 
@@ -85,6 +91,7 @@
 ## 📦 Cài đặt
 
 ### Yêu cầu
+
 - Docker & Docker Compose
 - Git
 
@@ -140,6 +147,7 @@ http://localhost:8080/product/list
 ### RESTful API
 
 #### Authentication
+
 ```bash
 # Login và nhận JWT token
 curl -X POST http://localhost:8080/api/auth/login \
@@ -148,6 +156,7 @@ curl -X POST http://localhost:8080/api/auth/login \
 ```
 
 #### Products API
+
 ```bash
 # Get all products
 curl http://localhost:8080/api/product
@@ -225,70 +234,68 @@ PHP-Techshop/
 ## 📚 API Documentation
 
 ### Base URL
+
 ```
 http://localhost:8080/api
 ```
 
 ### Authentication Endpoints
 
-| Method | Endpoint | Description | Auth Required |
-|--------|----------|-------------|---------------|
-| POST | `/api/auth/login` | Login và nhận JWT token | ❌ |
+| Method | Endpoint            | Description               | Auth Required |
+| ------ | ------------------- | ------------------------- | ------------- |
+| POST   | `/api/auth/login` | Login và nhận JWT token | ❌            |
 
 ### Product Endpoints
 
-| Method | Endpoint | Description | Auth Required |
-|--------|----------|-------------|---------------|
-| GET | `/api/product` | Lấy danh sách sản phẩm | ❌ |
-| GET | `/api/product/{id}` | Lấy chi tiết sản phẩm | ❌ |
-| POST | `/api/product` | Tạo sản phẩm mới | ✅ Admin |
-| PUT | `/api/product/{id}` | Cập nhật sản phẩm | ✅ Admin |
-| DELETE | `/api/product/{id}` | Xóa sản phẩm | ✅ Admin |
+| Method | Endpoint              | Description                | Auth Required |
+| ------ | --------------------- | -------------------------- | ------------- |
+| GET    | `/api/product`      | Lấy danh sách sản phẩm | ❌            |
+| GET    | `/api/product/{id}` | Lấy chi tiết sản phẩm  | ❌            |
+| POST   | `/api/product`      | Tạo sản phẩm mới       | ✅ Admin      |
+| PUT    | `/api/product/{id}` | Cập nhật sản phẩm      | ✅ Admin      |
+| DELETE | `/api/product/{id}` | Xóa sản phẩm            | ✅ Admin      |
 
 ### Category Endpoints
 
-| Method | Endpoint | Description | Auth Required |
-|--------|----------|-------------|---------------|
-| GET | `/api/category` | Lấy danh sách danh mục | ❌ |
-| GET | `/api/category/{id}` | Lấy chi tiết danh mục | ❌ |
-| POST | `/api/category` | Tạo danh mục mới | ✅ Admin |
-| PUT | `/api/category/{id}` | Cập nhật danh mục | ✅ Admin |
-| DELETE | `/api/category/{id}` | Xóa danh mục | ✅ Admin |
+| Method | Endpoint               | Description               | Auth Required |
+| ------ | ---------------------- | ------------------------- | ------------- |
+| GET    | `/api/category`      | Lấy danh sách danh mục | ❌            |
+| GET    | `/api/category/{id}` | Lấy chi tiết danh mục  | ❌            |
+| POST   | `/api/category`      | Tạo danh mục mới       | ✅ Admin      |
+| PUT    | `/api/category/{id}` | Cập nhật danh mục      | ✅ Admin      |
+| DELETE | `/api/category/{id}` | Xóa danh mục            | ✅ Admin      |
 
 ### Order Endpoints
 
-| Method | Endpoint | Description | Auth Required |
-|--------|----------|-------------|---------------|
-| GET | `/api/order` | Lấy danh sách đơn hàng | ✅ Admin |
-| GET | `/api/order/{id}` | Lấy chi tiết đơn hàng | ✅ |
-| POST | `/api/order` | Tạo đơn hàng mới | ✅ |
-| PUT | `/api/order/{id}` | Cập nhật đơn hàng | ✅ Admin |
+| Method | Endpoint            | Description                 | Auth Required |
+| ------ | ------------------- | --------------------------- | ------------- |
+| GET    | `/api/order`      | Lấy danh sách đơn hàng | ✅ Admin      |
+| GET    | `/api/order/{id}` | Lấy chi tiết đơn hàng  | ✅            |
+| POST   | `/api/order`      | Tạo đơn hàng mới       | ✅            |
+| PUT    | `/api/order/{id}` | Cập nhật đơn hàng      | ✅ Admin      |
 
 ### Stats Endpoints
 
-| Method | Endpoint | Description | Auth Required |
-|--------|----------|-------------|---------------|
-| GET | `/api/stats` | Lấy thống kê tổng quan | ✅ Admin |
+| Method | Endpoint       | Description                | Auth Required |
+| ------ | -------------- | -------------------------- | ------------- |
+| GET    | `/api/stats` | Lấy thống kê tổng quan | ✅ Admin      |
 
 ---
 
 ## 🔑 Tài khoản demo
 
 ### Admin
+
 - **Username**: `admin`
 - **Password**: `admin123`
 
 ### User
+
 - **Username**: `user`
 - **Password**: `user123`
 
 ---
 
-## 📸 Screenshots
-
-_Coming soon..._
-
----
 
 ## 🤝 Đóng góp
 
@@ -308,25 +315,12 @@ Dự án này được phân phối dưới MIT License. Xem file `LICENSE` đ�
 
 ---
 
-## 👨‍💻 Tác giả
-
-**Hung Tran**
-- GitHub: [@hungtran](https://github.com/hungtran)
-
----
-
 ## 🙏 Acknowledgments
 
 - HUTECH University - Môn [COS340] Phát triển phần mềm mã nguồn mở
 - Bootstrap Team
 - Firebase PHP-JWT Library
 - Docker Community
-
----
-
-## 📞 Liên hệ
-
-Nếu có câu hỏi hoặc góp ý, vui lòng tạo issue hoặc liên hệ qua email.
 
 ---
 
