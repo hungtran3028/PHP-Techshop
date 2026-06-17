@@ -2,7 +2,17 @@
 
 class ApiClient {
     constructor(baseURL) {
-        this.baseURL = baseURL || 'http://localhost:8080/api';
+        if (baseURL) {
+            this.baseURL = baseURL;
+        } else {
+            const host = window.location.hostname || 'localhost';
+            const port = window.location.port;
+            if (port === '8080') {
+                this.baseURL = `http://${host}:8080/api`;
+            } else {
+                this.baseURL = `http://${host}/src/api`;
+            }
+        }
     }
 
     async request(endpoint, options = {}) {
